@@ -89,3 +89,19 @@ The wage ceiling discrepancy is deliberately left unresolved in code pending an 
 - Applied the currently published BPJS 2026 JP wage ceiling Rp10,547,400 consistently through the modeled 2026 months.
 - Future annual ceiling growth remains an editable scenario assumption, not an announced statutory value.
 - Added a regression assertion that high wages are capped at Rp10,547,400 for all 12 months of the 2026 model year.
+
+V1.3.5 work in progress: corrected missing language toggle DOM reference; expanded Indonesian labels and explanatory notes. Dynamic estimator messages and real browser acceptance remain pending. Not deployable.
+
+V1.3.5 WIP: shared comma formatting on monetary fields in MY/SG/ID, numeric parsing and formatting unit tests, ID forecast display grouping; browser acceptance pending.
+
+### V1.3.5 steps 135.10–11 (development only)
+Local dependency-free OOXML export writer, with numeric cells, 2-decimal monetary format, integer time fields, styled headers, frozen first row and calculated widths. Wired MY EPF, SG CPF, ID BPJS and ID sustainability Excel buttons directly to model result rows. Original CSV retained. XLSX sample ZIP CRC, XML parsing, value/style checks and existing financial regression scripts passed. Actual browser downloads and Excel application opening still need acceptance. No live deployment. Financial engines match V1.3.4 corrected archive byte-for-byte.
+
+## V1.3.5 offline and analytics development
+Scope-specific versioned cache, fresh install requests and explicit shell fallback. Umami cloud API adapter is disabled until a public website UUID is entered in analytics-config.js. No account credentials in this repository. Explicit opt-in, DNT/GPC checks, no queued offline events, allowlisted event/country/device/referral categories; no financial values or custom visitor identifiers. Provider processes network IP and user agent; counts are estimates. Configure a separate beta website, review provider retention/privacy terms, and verify actual event delivery in its private dashboard before release. Browser acceptance remains outstanding. Malaysia's automatic recalculation counts a valid committed edit as an interaction; SG/ID count user submissions, and exports count requests rather than confirmed file saves.
+
+## V1.3.5 local regression checkpoint
+All six JavaScript test scripts and syntax checks passed. The three financial engines match the corrected V1.3.4 ZIP byte-for-byte. Cleared stale sustainability export data on reset and failed recalculation. Local Chromium file navigation was blocked by administrator policy; runtime acceptance remains pending. Analytics websiteId is intentionally blank; no live tracking or dashboard is verified. This archive is a configuration candidate, not an approved public release.
+
+## Configured beta candidate
+Public Umami website ID configured. Analytics remains opt-in and beta-only. Live delivery has not been verified. No administrator credentials included.
