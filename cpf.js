@@ -42,17 +42,24 @@ function monthlyInterest(b,age){
   out[k==='oa'?(age>=55?'ra':'sa'):k]+=(eligible+extra)*.01/12;used+=eligible;
  }return out;
 }
+function contributionAge(startAge,birthMonth,month){const age=startAge+(month>birthMonth?1:0);return age+(bands.includes(age)?1:0);}
 function project(p){
  const keys=['oa','sa','ra','ma'];let b=Object.fromEntries(keys.map(k=>[k,p[k]??0]));
  if(!Number.isInteger(p.age)||p.age<16||!Number.isInteger(p.years)||p.years<1||p.age+p.years>65||![...Object.values(b),p.frs,p.bhs,p.growth??0].every(v=>Number.isFinite(v)&&v>=0)||!Number.isFinite(p.wage)||p.wage<=750||(p.age<55&&b.ra!==0)||(p.age>=55&&b.sa!==0))throw Error('Invalid projection inputs');
+ const birthMonth=p.birthMonth??12;if(!Number.isInteger(birthMonth)||birthMonth<1||birthMonth>12)throw Error("Invalid birthday month");
  let paid=0;const rows=[{age:p.age,...b,paid,interest:0}];
  for(let y=0;y<p.years;y++){
- const age=p.age+y,year=2026+y,c=contribution(age===55?56:age,p.wage*(1+(p.growth??0)/100)**y,year),i={oa:0,sa:0,ra:0,ma:0};
- for(let m=0;m<12;m++){const mi=monthlyInterest(b,age);for(const k of keys)i[k]+=mi[k];b=routeAccounts(b,age,p.frs,p.bhs,c);paid+=c.total;}
+ const age=p.age+y,year=2026+y,wage=p.wage*(1+(p.growth??0)/100)**y,i={oa:0,sa:0,ma:0};i.ra=0;
+ for(let m=1;m<=12;m++){
+ const accountAge=age+(m>=birthMonth?1:0),rateAge=contributionAge(age,birthMonth,m);
+ if(age===54&&m===birthMonth)b=routeAccounts(b,55,p.frs,p.bhs,{},true);
+ const c=contribution(rateAge,wage,year),mi=monthlyInterest(b,accountAge);
+ for(const k of keys)i[k]+=mi[k];b=routeAccounts(b,accountAge,p.frs,p.bhs,c);paid+=c.total;
+ }
+ if(age===54){const toRA=Math.min(i.sa,Math.max(0,p.frs-b.ra));i.ra+=toRA;i.oa+=i.sa-toRA;i.sa=0;}
  for(const k of keys)b[k]+=i[k];
- if(age===54)b=routeAccounts(b,55,p.frs,p.bhs,{},true);
  rows.push({age:age+1,year,...b,paid,interest:Object.values(i).reduce((a,v)=>a+v,0)});
  }return rows;
 }
-const api={contribution,projectPre55,routeAccounts,monthlyInterest,project};if(typeof module!=='undefined')module.exports=api;else root.CPFModel=api;
+const api={contributionAge,contribution,projectPre55,routeAccounts,monthlyInterest,project};if(typeof module!=='undefined')module.exports=api;else root.CPFModel=api;
 })(globalThis);

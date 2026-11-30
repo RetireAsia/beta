@@ -20,7 +20,12 @@ const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7);
 close(monthlyInterest({ra:30000,oa:20000,sa:0,ma:10000},56).ra,1800/12+200/12);
 close(monthlyInterest({ra:0,oa:30000,sa:0,ma:0},56).ra,400/12);
 const rows=project({age:54,years:3,wage:5000,sa:150000,oa:100000,ma:79000,frs:220400,bhs:79000});
-assert.equal(rows[1].sa,0);assert.equal(rows[1].ra,220400);assert.ok(rows[2].ra>rows[1].ra);
+assert.equal(rows[1].sa,0);close(rows[1].ra,220400+(220400*.04+30000*.02+30000*.01)/12);assert.ok(rows[2].ra>rows[1].ra);
 for(let i=1;i<rows.length;i++){let sum=r=>r.oa+r.sa+r.ra+r.ma;close(sum(rows[i])-sum(rows[i-1]),rows[i].paid-rows[i-1].paid+rows[i].interest);}
 assert.equal(r({ma:80000},40,220400,79000,{ma:100}).ma,80000);
 console.log('Integrated projection assertions passed.');
+
+const base={years:1,wage:5000,frs:220400,bhs:79000};
+for(const [age,birthMonth,expected] of [[53,6,22200],[54,6,21300],[54,12,22200],[55,6,20400]])close(project({...base,age,birthMonth})[1].paid,expected);
+for(let age=16;age<65;age++)for(let birthMonth=1;birthMonth<=12;birthMonth++){const rr=project({...base,age,birthMonth,years:65-age});for(let j=1;j<rr.length;j++){const a=rr[j],b=rr[j-1],sum=x=>x.oa+x.sa+x.ma+x.ra;close(sum(a)-sum(b),a.paid-b.paid+a.interest);assert.ok(a.age<55||a.sa===0);}}
+console.log('588 birthday/cohort projections passed.');
