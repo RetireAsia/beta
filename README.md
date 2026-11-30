@@ -108,3 +108,5 @@ Public Umami website ID configured. Analytics remains opt-in and beta-only. Live
 
 ## V1.3.6 beta
 Optional hosted Brevo signup link above country selector. No embedded scripts, API keys, email storage or financial inputs sent by RetireAsia. Provider form, double opt-in delivery, list membership, unsubscribe and preferences require live acceptance. No production deployment.
+
+V1.3.7 beta: standalone Singapore accessible savings drawdown, user-entered CPF LIFE income and separate reset/exports. No changes to CPF accumulation. Browser testing pending.
