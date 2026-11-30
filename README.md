@@ -105,3 +105,6 @@ All six JavaScript test scripts and syntax checks passed. The three financial en
 
 ## Configured beta candidate
 Public Umami website ID configured. Analytics remains opt-in and beta-only. Live delivery has not been verified. No administrator credentials included.
+
+## V1.3.6 beta
+Optional hosted Brevo signup link above country selector. No embedded scripts, API keys, email storage or financial inputs sent by RetireAsia. Provider form, double opt-in delivery, list membership, unsubscribe and preferences require live acceptance. No production deployment.
