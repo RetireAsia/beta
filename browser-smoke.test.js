@@ -55,7 +55,7 @@ async function main(){
 
   async function assertSinglePanel(value,expected){
    await page.locator('[data-choice="'+value+'"]').click();
-   const visible=await page.locator('#calculator,#sgCalculator,#idCalculator,#thCalculator,#phCalculator,#vnCalculator,#hkCalculator,#pending').evaluateAll(nodes=>nodes.filter(n=>!n.hidden).map(n=>n.id));
+   const visible=await page.locator('#calculator,#sgCalculator,#idCalculator,#thCalculator,#phCalculator,#vnCalculator,#hkCalculator,#twCalculator,#pending').evaluateAll(nodes=>nodes.filter(n=>!n.hidden).map(n=>n.id));
    assert.deepEqual(visible,[expected],`one correct panel for ${value}`);
   }
   await assertSinglePanel('my','calculator');
@@ -182,10 +182,13 @@ async function main(){
   await hk.locator('#age').waitFor();
   await hk.locator('#age').fill('60');await hk.locator('#retire').fill('60');
   await hk.locator('#calculate').click();
-  assert.match(await hk.locator('#bridge').textContent(),/restricted until 65/);
+  assert.match(await hk.locator('#bridge').textContent(),/Assumed MPF access age: 65/);
   await hk.locator('[data-return-graph] svg polyline').first().waitFor();
   assert.equal(await hk.locator('[data-return-graph] svg polyline').count(),2);
   assert.ok(await hk.locator('fieldset').first().evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length>=2));
+  assert.equal(await hk.locator('#accChart polyline').count(),2);
+  await hk.locator('#early').selectOption('eligible');await hk.locator('#calculate').click();assert.match(await hk.locator('#bridge').textContent(),/access age: 60/);
+  await hk.locator('#early').selectOption('standard');await hk.locator('#calculate').click();
   await hk.locator('#language').click();assert.equal(await hk.locator('#calculate').textContent(),'計算');
   const hx=page.waitForEvent('download');await hk.locator('#excel').click();fs.copyFileSync(await (await hx).path(),'/tmp/retireasia-hk.xlsx');
   const hc=page.waitForEvent('download');await hk.locator('#csv').click();assert.ok(fs.statSync(await (await hc).path()).size>100);
@@ -193,10 +196,27 @@ async function main(){
   await hk.locator('#calculate').click();assert.equal(await hk.locator('#age').inputValue(),'60');assert.equal(await hk.locator('#calculate').textContent(),'計算');
   await hk.locator('#reset').click();assert.equal(await hk.locator('#age').inputValue(),'40');
   await context.setOffline(false);
+  await assertSinglePanel('tw','twCalculator');
+  const tw=page.frameLocator('#twFrame');
+  await tw.locator('#age').waitFor();
+  await tw.locator('#age').fill('40');await tw.locator('#retire').fill('60');
+  await tw.locator('#salary').fill('40,000');await tw.locator('#coverage').fill('360');
+  await tw.locator('#calculate').click();
+  assert.match(await tw.locator('#contributions').textContent(),/NT\$18,600/);
+  assert.equal(await tw.locator('#accChart polyline').count(),2);
+  assert.equal(await tw.locator('[data-return-graph] svg polyline').count(),2);
+  assert.ok(await tw.locator('fieldset').first().evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length>=2));
+  await tw.locator('#language').click();assert.equal(await tw.locator('#calculate').textContent(),'試算');
+  const tx=page.waitForEvent('download');await tw.locator('#excel').click();fs.copyFileSync(await (await tx).path(),'/tmp/retireasia-tw.xlsx');
+  const tc=page.waitForEvent('download');await tw.locator('#csv').click();assert.ok(fs.statSync(await (await tc).path()).size>100);
+  await context.setOffline(true);await page.reload({waitUntil:'domcontentloaded'});
+  await tw.locator('#calculate').click();assert.equal(await tw.locator('#salary').inputValue(),'40,000');assert.equal(await tw.locator('#calculate').textContent(),'試算');
+  await tw.locator('#reset').click();assert.equal(await tw.locator('#age').inputValue(),'40');
+  await context.setOffline(false);
   await page.locator('[data-choice="th"]').click();
   await page.waitForFunction(()=>navigator.serviceWorker&&navigator.serviceWorker.controller);
   const cacheNames=await page.evaluate(()=>caches.keys());
-  assert.ok(cacheNames.some(k=>/v1\.5\.0-hk-beta/.test(k)),'Versioned Thailand service-worker cache is installed');
+  assert.ok(cacheNames.some(k=>/v1\.6\.0-tw-beta/.test(k)),'Versioned Thailand service-worker cache is installed');
 
   const mobile=await context.newPage();
   await mobile.setViewportSize({width:390,height:844});
@@ -207,7 +227,7 @@ async function main(){
   const widths=await mobileFrame.locator('body').evaluate(el=>({scroll:el.scrollWidth,client:document.documentElement.clientWidth}));
   assert.ok(widths.scroll<=widths.client+2,'Thailand page has no horizontal overflow at mobile width');
 
-  for(const [country,id,ready] of [['ph','phFrame','#longevity'],['vn','vnFrame','#results'],['hk','hkFrame','#age']]){await mobile.locator('[data-choice="'+country+'"]').click();await mobile.frameLocator('#'+id).locator(ready).waitFor();await mobile.waitForFunction(id=>{const f=document.getElementById(id),b=f.contentDocument?.body;return b&&f.clientHeight>=b.getBoundingClientRect().height-2;},id);assert.ok(await mobile.locator('#'+id).evaluate(f=>f.clientHeight>0));}
+  for(const [country,id,ready] of [['ph','phFrame','#longevity'],['vn','vnFrame','#results'],['hk','hkFrame','#age'],['tw','twFrame','#age']]){await mobile.locator('[data-choice="'+country+'"]').click();await mobile.frameLocator('#'+id).locator(ready).waitFor();await mobile.waitForFunction(id=>{const f=document.getElementById(id),b=f.contentDocument?.body;return b&&f.clientHeight>=b.getBoundingClientRect().height-2;},id);assert.ok(await mobile.locator('#'+id).evaluate(f=>f.clientHeight>0));}
   // Android Chrome-style device emulation. This is a CI simulation, not a physical handset sign-off.
   const androidContext=await browser.newContext({...devices['Pixel 7'],acceptDownloads:true});
   const androidPage=await androidContext.newPage();
